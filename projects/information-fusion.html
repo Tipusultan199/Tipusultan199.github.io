@@ -99,12 +99,12 @@
 
       <figure class="fig wide">
         <div class="architecture-scroll">
-          <a href="../assets/docs/BioGazeFormer-Architecture-V4.pdf" title="Open the full-resolution architecture PDF">
-            <img src="../assets/img/figures/biogazeformer-v4-architecture.webp" width="2400" height="1081" loading="lazy"
-               alt="BioGazeFormer architecture: for EEG, EMG and eye tracking, an encoder, five quality features, an evidence head and a reliability network; a joint transformer over one token per sensor; discounted evidential fusion; outputs are the task belief, the sensor reliabilities and the intent flag, which a robot uses to act, wait for the person, or ask for a sensor check.">
+          <a href="../assets/docs/BioGazeFormer-Architecture-V4.pdf?v=20261211" title="Open the full-resolution architecture PDF">
+            <img src="../assets/img/figures/biogazeformer-v4-architecture.webp?v=20261211" width="2848" height="2096" loading="lazy"
+               alt="BioGazeFormer architecture: 2-second EEG (8 channels), EMG (4) and eye-tracking (33) windows with binary validity masks go through sensor-specific encoders (1×1 convolution, three residual dilated convolution blocks, masked mean and max pooling). Each sensor has an evidence head and a reliability network that also sees the other sensors, and a two-layer transformer over one token per sensor feeds a joint evidence head. Reliability-weighted evidential fusion gives the task probabilities, a sensor check when a reliability falls below 0.20 and an intent flag above 0.45, which the robot maps to STOP, HOLD or ACT. Panels below show example reliabilities for intact, noisy, channel-loss and detached sensors, and the task probabilities during a rest-to-fan transition.">
           </a>
         </div>
-        <figcaption><b>Figure 1.</b> Each sensor has its own encoder and evidence head. A small network predicts the sensor's reliability from its embedding, five signal-quality features and the other sensors; it is trained only toward the integrity target of a damaged copy of the window. Each sensor's evidence is discounted by its reliability before evidential fusion, and the fused belief gives the task and the intent flag. Select the figure to open the PDF.</figcaption>
+        <figcaption><b>Figure 1.</b> Each sensor has its own encoder and evidence head. A small network predicts the sensor's reliability from its embedding, five signal-quality features and the other sensors; it is trained only toward the integrity target of a damaged copy of the window. Each sensor's evidence is discounted by its reliability before evidential fusion, and the fused belief gives the task and the intent flag. A low reliability makes the robot stop for a sensor check, a high intent flag makes it hold, and an agreed task lets it act. Select the figure to open the PDF.</figcaption>
       </figure>
 
       <div class="project-now">
