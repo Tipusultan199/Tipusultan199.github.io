@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NYC Traffic Crashes Excel Dashboard — Tipu Sultan</title>
+<meta name="description" content="An interactive Excel dashboard for 85,559 police-reported motor-vehicle crashes in New York City in 2025, built with Power Query, pivot tables, slicers, dynamic-array formulas, LAMBDA and VBA, with a 14-check data-quality audit and a scripted build.">
+<link rel="canonical" href="https://tipusultan199.github.io/projects/nyc-traffic-crashes.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="NYC traffic crashes, 2025: an interactive Excel dashboard">
+<meta property="og:description" content="85,559 crashes explored with Power Query, dynamic arrays, slicers and VBA, with the limits of the source data kept visible by a built-in audit.">
+<meta property="og:url" content="https://tipusultan199.github.io/projects/nyc-traffic-crashes.html">
+<meta property="og:image" content="https://tipusultan199.github.io/assets/img/social/tipu-sultan-og.jpg">
+<meta property="og:image:alt" content="Tipu Sultan with a Kinova robot, EEG and eye-tracking equipment in the MechaRithm Lab.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NYC Traffic Crashes Excel Dashboard — Tipu Sultan">
+<meta name="twitter:description" content="An interactive Excel dashboard of 85,559 NYC crashes in 2025, with a built-in data-quality audit.">
+<meta name="twitter:image" content="https://tipusultan199.github.io/assets/img/social/tipu-sultan-og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2334454f'/%3E%3Ctext x='32' y='43' font-family='monospace' font-size='30' font-weight='700' fill='%23ffbe00' text-anchor='middle'%3ETS%3C/text%3E%3C/svg%3E">
+
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Source+Serif+4:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Primary">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark" aria-hidden="true">TS</span>
+      <span>Tipu Sultan</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="../index.html#top">About</a></li>
+      <li><a href="../index.html#cv">CV</a></li>
+      <li><a href="../index.html#research">Research</a></li>
+      <li><a href="../index.html#videos">Videos</a></li>
+      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="../index.html#publications">Publications</a></li>
+      <li><a href="../index.html#skills">Skills</a></li>
+      <li><a href="../index.html#contact">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="icon-btn theme-toggle" type="button" aria-label="Switch colour theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.6M12 19.4V22M4.2 4.2l1.9 1.9M17.9 17.9l1.9 1.9M2 12h2.6M19.4 12H22M4.2 19.8l1.9-1.9M17.9 6.1l1.9-1.9"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+
+<section class="page-hero">
+  <div class="wrap">
+    <div class="breadcrumb">
+      <a href="../index.html#projects">Projects</a>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      <span>NYC Traffic Crashes</span>
+    </div>
+
+    <h1>NYC traffic crashes, 2025</h1>
+    <p class="page-lede">
+      An interactive Excel dashboard for exploring <strong>85,559 police-reported motor-vehicle
+      crashes</strong> in New York City from January 1 to December 31, 2025. It combines Power Query,
+      pivot tables, slicers, dynamic-array formulas, a reusable <code>LAMBDA</code> and VBA, keeps the
+      limits of the source data visible with a built-in audit, and is rebuilt from source by one script.
+    </p>
+
+    <dl class="meta-row">
+      <div class="meta-item"><dt>Type</dt><dd>Independent project · open source</dd></div>
+      <div class="meta-item"><dt>Data</dt><dd>NYC Open Data · NYPD crash reports</dd></div>
+      <div class="meta-item"><dt>Tools</dt><dd>Excel · Power Query (M) · VBA · LAMBDA</dd></div>
+      <div class="meta-item"><dt>Build</dt><dd>PowerShell · Python · Open XML</dd></div>
+      <div class="meta-item"><dt>Output</dt><dd>Interactive .xlsm workbook · PDF report</dd></div>
+    </dl>
+
+    <div class="hero-cta" style="margin-top:26px">
+      <a class="btn btn-primary btn-sm" href="https://github.com/Tipusultan199/NYC-Traffic-Crashes-Excel-Dashboard" rel="noopener">Code on GitHub</a>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/Tipusultan199/NYC-Traffic-Crashes-Excel-Dashboard/blob/main/reports/NYC_Crashes_2025_All_boroughs.pdf" rel="noopener">Example PDF report</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="prose">
+
+      <figure class="fig wide">
+        <a href="../assets/img/figures/nyc-dashboard.webp" title="Open full size">
+          <img src="../assets/img/figures/nyc-dashboard.webp" width="1505" height="965" loading="lazy"
+             alt="The dashboard sheet: a crash-date timeline and slicers for borough, severity, day type and vehicle type; six KPI cards (85,559 crashes, 49,640 people injured, 229 people killed, 13,708 pedestrians and cyclists injured, 43.5% of crashes with an injury, busiest hour 5 PM to 6 PM); and six charts: crashes and injuries by month, crashes by hour of day, crashes by day of week, the top 10 contributing factors, people injured by borough and road user, and crashes by vehicle type.">
+        </a>
+        <figcaption><b>Figure 1.</b> The one-page dashboard. The timeline and slicers filter it by date, borough, severity, day type and vehicle category.</figcaption>
+      </figure>
+
+      <h2>What the workbook includes</h2>
+      <ul>
+        <li>A one-page dashboard with six KPIs, six charts, a date timeline and slicers for borough, severity, day type and vehicle category.</li>
+        <li>A weekday-by-hour heat map built with <code>LET</code>, <code>SEQUENCE</code>, <code>COUNTIFS</code>, <code>SUMIFS</code>, <code>BYROW</code> and <code>BYCOL</code>.</li>
+        <li>A ZIP-code explorer with ranked vehicle types, streets, contributing factors, monthly trends and recent injury crashes.</li>
+        <li>A map, from coordinates, of crashes that injured pedestrians or cyclists and of fatal crashes.</li>
+        <li>Live mapping tables that document how raw vehicle descriptions and contributing-factor codes are standardized.</li>
+        <li>Fourteen data-quality checks covering duplicate IDs, dates, missing location fields, coordinates, component totals and category completeness.</li>
+        <li>VBA buttons to reset the filters, download and refresh the data, run the audit and export PDF reports.</li>
+      </ul>
+
+      <h2>2025 at a glance</h2>
+      <div class="metrics" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+        <div class="metric"><div class="metric-value">85,559</div><div class="metric-label">Crashes reported from January 1 to December 31, 2025</div></div>
+        <div class="metric"><div class="metric-value">49,640</div><div class="metric-label">People injured (58 per 100 crashes)</div></div>
+        <div class="metric"><div class="metric-value">229</div><div class="metric-label">People killed, 119 of them pedestrians and 10 cyclists</div></div>
+        <div class="metric"><div class="metric-value">13,708</div><div class="metric-label">Pedestrians and cyclists injured (28% of everyone injured)</div></div>
+        <div class="metric"><div class="metric-value">43.5<span class="unit">%</span></div><div class="metric-label">Crashes in which someone was injured</div></div>
+        <div class="metric"><div class="metric-value">5–6<span class="unit"> PM</span></div><div class="metric-label">Busiest hour of the day (5,323 crashes)</div></div>
+      </div>
+      <p>
+        Friday had the most crashes (13,287). Driver inattention or distraction was the leading recorded
+        contributing factor (13,029 crashes), and passenger cars were the largest standardized vehicle
+        category (39,098 crashes).
+      </p>
+
+      <h2>Data quality, kept visible</h2>
+      <p>
+        The workbook reports the limits of the source data instead of silently filling them. In the 2025
+        extract:
+      </p>
+      <ul>
+        <li>8.3% of records have no borough, 19.8% no ZIP code and 30.8% no street name.</li>
+        <li>3.1% have no usable coordinates and are left off the map.</li>
+        <li>51.7% have no specific contributing factor recorded.</li>
+        <li>3.3% have an injury total that differs from the sum of pedestrian, cyclist and motorist injuries, and 33 records have a death total that differs from its road-user components.</li>
+      </ul>
+      <div class="callout">
+        <p>
+          <strong>What the numbers are.</strong> The source covers police-reported collisions: it is not a
+          census of every crash, and records can be revised after the first report. The dashboard shows
+          counts; it does not divide them by traffic volume or population, so boroughs and hours are
+          compared by counts, not by risk.
+        </p>
+      </div>
+
+      <h2>How it is built</h2>
+      <ul>
+        <li><strong>Power Query (M).</strong> The query in <code>qCrashes.m</code> loads the CSV, cleans it and engineers new features for the analysis.</li>
+        <li><strong>VBA.</strong> Modules for the dashboard, data refresh, audit, export and utilities. The <b>Download latest data</b> button saves a new CSV from the NYC Open Data API, repoints the query, and refreshes the table, the pivot cache and the audit.</li>
+        <li><strong>Scripted build.</strong> <code>build.ps1</code> creates the workbook from source: it loads the data through Power Query, imports the VBA modules, runs 13 build steps, checks every formula for errors, removes the one-time builder module and saves the <code>.xlsm</code>. A watchdog closes only the build's own Excel instance if a hidden dialog would block it.</li>
+        <li><strong>A workaround for an Excel hang.</strong> Excel (build 16.0.20625) hangs when hidden automation sets a slicer's column count or row height through COM, so <code>patch_slicers.py</code> writes the equivalent Open XML attributes after Excel closes, validates every slicer, checks the file's ZIP integrity and only then replaces the workbook.</li>
+        <li><strong>Static checks</strong> for the VBA sources (<code>vba_lint.py</code>).</li>
+      </ul>
+
+      <div class="next-nav">
+        <a class="btn btn-ghost btn-sm" href="fmri-connectome-abide.html">← fMRI connectomes</a>
+        <a class="btn btn-primary btn-sm" href="../index.html#projects">All projects</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>© <span id="year">2026</span> Tipu Sultan · Saint Louis University</div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="https://github.com/Tipusultan199" rel="noopener">GitHub</a>
+      <a href="https://scholar.google.com/citations?user=QmYyXBIAAAAJ&amp;hl=en" rel="noopener">Scholar</a>
+      <a href="https://www.linkedin.com/in/tipu-sultan-2633a91b4/" rel="noopener">LinkedIn</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

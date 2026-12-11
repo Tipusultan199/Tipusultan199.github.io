@@ -86,8 +86,8 @@
     <dl class="meta-row">
       <div class="meta-item"><dt>Status</dt><dd>Manuscript in preparation · Information Fusion</dd></div>
       <div class="meta-item"><dt>My role</dt><dd>First author · data, pipeline, model, evaluation</dd></div>
-      <div class="meta-item"><dt>Data</dt><dd>30 participants · EEG, EMG, eye tracking</dd></div>
-      <div class="meta-item"><dt>Evaluation</dt><dd>22-fold leave-one-subject-out + 8 unseen</dd></div>
+      <div class="meta-item"><dt>Data</dt><dd>34 participants · EEG, EMG, eye tracking</dd></div>
+      <div class="meta-item"><dt>Evaluation</dt><dd>22-fold leave-one-subject-out · 8 independent · 4 live with a robot</dd></div>
       <div class="meta-item"><dt>Stack</dt><dd>PyTorch · SLURM · iMotions · Pupil Labs Neon</dd></div>
     </dl>
   </div>
@@ -110,10 +110,10 @@
       <div class="project-now">
         <b>Current status</b>
         <p>
-          The offline study is complete and the manuscript is being written for <strong>Information Fusion</strong>.
-          The <strong>live streaming study</strong> is under way: new participants, tasks cued in random order, deliberate
-          changes of intent crossed with induced sensor faults, and a Kinova Gen3 arm driven by the live decoder.
-          <a href="#live-study">Videos from the first sessions are below.</a>
+          The offline and live studies are complete, and the manuscript is in preparation for <strong>Information Fusion</strong>.
+          In the <strong>live study</strong>, four new participants did tasks cued in random order, with deliberate
+          changes of intent crossed with induced sensor faults, while a Kinova Gen3 arm acted on the live decoder.
+          <a href="#live-study">The live results and a video are below.</a>
         </p>
       </div>
 
@@ -154,33 +154,42 @@
         in which intent is clear or changing: 25,787 clear-intent windows, 12,222 windows that span the switch from
         rest into a task, 60 sensor conditions (15 of them kept out of training), and 12,100 windows of real
         eye-tracker loss. Every fusion baseline was trained with the same damage library, and eleven success
-        criteria were fixed before any test result was seen. Twenty-two participants were evaluated in
-        leave-one-subject-out cross-validation; eight more, three of them recorded after the model was frozen,
-        were kept out of development entirely.
+        criteria were fixed before any test result was seen; the model met seven of them. Twenty-two
+        participants were evaluated in leave-one-subject-out cross-validation; eight more, three of them
+        recorded after the model was frozen, were kept out of development entirely, and four others took part
+        in the live study.
       </p>
 
       <figure class="fig wide">
-        <img src="../assets/img/figures/biogazeformer-cause-separation.webp" width="2204" height="667" loading="lazy"
-             alt="Left: the sensor flag is 0.24 and 0.19 with clean sensors and 0.59 and 0.52 with a degraded sensor. Middle: the intent flag is 0.10 and 0.12 with clear intent and 0.34 and 0.33 with changing intent. Right: AUROC for telling a damaged sensor from changing intent: BioGazeFormer 0.90, raw-feature reliability 0.88, TMC 0.65, BioGazeFormer V3 0.45, confidence only 0.25.">
+        <img src="../assets/img/figures/biogazeformer-cause-separation.webp" width="2127" height="676" loading="lazy"
+             alt="Left: the sensor flag is 0.24 and 0.19 with clean sensors and 0.59 and 0.52 with a degraded sensor. Middle: the intent flag is 0.10 and 0.12 with clear intent and 0.34 and 0.33 with changing intent. Right: AUROC for telling a damaged sensor from changing intent: BioGazeFormer 0.90, raw-feature reliability 0.88, TMC 0.65, confidence only 0.25.">
         <figcaption><b>Figure 2.</b> The crossed design. Mean sensor flag (one minus the lowest reliability) and intent flag (dissonance) in the four cells, and the AUROC for telling damaged-sensor windows from changing-intent windows. Each flag responds to its own cause, whether or not the other cause is present.</figcaption>
       </figure>
 
       <h2>Results</h2>
       <div class="metrics" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
-        <div class="metric"><div class="metric-value">0.90</div><div class="metric-label">AUROC telling a failing sensor from changing intent (0.65 for TMC)</div></div>
+        <div class="metric"><div class="metric-value">0.90</div><div class="metric-label">AUROC telling a failing sensor from changing intent (0.65 for TMC; 0.74 for damage types held out of training)</div></div>
         <div class="metric"><div class="metric-value">87<span class="unit">%</span></div><div class="metric-label">Damaged sensor named, for the damage types used in training (chance 33%)</div></div>
-        <div class="metric"><div class="metric-value">86.7<span class="unit">%</span></div><div class="metric-label">Six-class balanced accuracy, level with the best comparison models</div></div>
-        <div class="metric"><div class="metric-value">1.0<span class="unit">%</span></div><div class="metric-label">False movement decisions during real eye-tracker loss (others 1.5–7.6%)</div></div>
-        <div class="metric"><div class="metric-value">+10.6</div><div class="metric-label">Points of accuracy for a new user from 5 labeled trials per class</div></div>
+        <div class="metric"><div class="metric-value">86.7<span class="unit">%</span></div><div class="metric-label">Six-class balanced accuracy, level with the best fusion baseline (85.9%)</div></div>
+        <div class="metric"><div class="metric-value">1.0<span class="unit">%</span></div><div class="metric-label">Rest windows called movement during real eye-tracker loss (comparison models 2.4–7.6%)</div></div>
+        <div class="metric"><div class="metric-value">+10.6</div><div class="metric-label">Points of accuracy for a new user after fine-tuning on 5 labeled trials per class from the same session</div></div>
         <div class="metric"><div class="metric-value">8.1<span class="unit"> ms</span></div><div class="metric-label">Per window on a laboratory CPU (1.65 M parameters)</div></div>
       </div>
       <p>
         The reliabilities of the healthy sensors stayed put when another sensor failed, and during real
         eye-tracker loss the eye-tracking reliability followed the share of valid samples in all 22 participants.
-        Under realistic damage the model reached 80.4% balanced accuracy, above five of the seven fusion
-        baselines. When the least confident quarter of the windows is deferred, the sensor flag assigns the right
-        cause to 85% of them, against 55% with confidence alone. On the eight unseen participants it classified
-        85.8% of the windows correctly, level with the best comparison model (85.6%).
+        Under realistic damage the model reached 80.4% balanced accuracy, 2.1–4.6 points above five of the six
+        fusion baselines. For damage types held out of training, the cause AUROC fell to 0.74, close to the
+        logistic regression on quality features described below (0.76). When the least confident quarter of the
+        windows is deferred, the sensor flag assigns the right cause to 85% of them, against 55% with confidence
+        alone.
+      </p>
+      <p>
+        On the eight independent participants it classified 85.8% of the windows correctly (80.5–90.6% per
+        participant) and was more accurate than each comparison model (80.2–84.2%; Holm p = 0.047).
+        Fine-tuning on five labeled trials per class raised their accuracy from 83.8% to 94.4%. The labeled
+        trials came from the same recording session as the test trials, so the gain for a new session may be
+        smaller.
       </p>
 
       <figure class="fig">
@@ -209,7 +218,7 @@
 
       <h2>What did not work</h2>
       <ul>
-        <li><strong>Damage types absent from training</strong> were poorly recognized (mean detection AUROC 0.62); spikes and desynchronized streams went unnoticed. Recorded failures from the live sessions will be added to the damage library.</li>
+        <li><strong>Damage types absent from training</strong> were poorly recognized (mean detection AUROC 0.62); spikes and desynchronized streams went unnoticed. Recorded electrode and cap faults would give a further test of transfer.</li>
         <li><strong>Gaze did not reveal the task before the cue.</strong> The little information present came from head motion and is explained by the blocked order of the recordings, so the live study cues the tasks in random order.</li>
         <li><strong>EMG reliability is lower when the arm rests</strong> (0.67), because a quiet muscle looks like a weak electrode. The live system therefore flags a sensor only below a reliability of 0.20.</li>
         <li><strong>Accumulating evidence over windows slowed decisions</strong> (1.19 s against 1.02 s to a stable correct decision).</li>
@@ -217,9 +226,10 @@
 
       <h2 id="live-study">Live study: the decoder drives a robot</h2>
       <p>
-        The decoder now runs live with a Kinova Gen3 arm. It streams EEG and EMG from iMotions and gaze and head
-        motion from the Pupil Labs Neon real-time interface, applies the offline preprocessing to a sliding
-        2-second buffer, and decodes every 0.25 s. In each trial a spoken cue asks the participant to do one of
+        In the live study, the decoder ran with a Kinova Gen3 arm for four participants who were not part of
+        the offline cohort. It streams EEG and EMG from iMotions and gaze and head motion from the Pupil Labs
+        Neon real-time interface, applies the offline preprocessing to a sliding 2-second buffer, and decodes
+        every 0.25 s. In each trial a spoken cue asks the participant to do one of
         five tasks (clock, bottle, fan, plant or wave) or to rest, and the arm acts on the decoder's decision.
       </p>
 
@@ -260,14 +270,69 @@
         and the robot phases are sped up as marked.
       </p>
 
+      <h3>Live results</h3>
       <p>
-        Earlier, replaying a recorded pilot session, the decoder flagged an EEG headset that had lost electrode
-        contact. Results across participants will be reported when the live study is complete.
+        All four participants completed both parts: 41 trials with all three sensors and 22 with the EEG cap
+        removed. Means over participants:
       </p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Decoder</th><th>All three sensors</th><th>Without EEG</th></tr></thead>
+          <tbody>
+            <tr><td>Decision matched the cue, clear intent</td><td class="num">81.6%</td><td class="num">66.7%</td></tr>
+            <tr><td>Decision matched the cue, changing intent</td><td class="num">78.8%</td><td class="num">75.0%</td></tr>
+            <tr><td>Decision matched the cue, sensor fault</td><td class="num">58.3%</td><td class="num">50.0%</td></tr>
+            <tr><td>Stable correct decision after movement onset</td><td class="num">2.97 s</td><td class="num">2.87 s</td></tr>
+            <tr><td>Faults that produced a sensor message</td><td class="num">100%</td><td class="num">93.8%</td></tr>
+            <tr><td>Faults in which the faulty sensor was named</td><td class="num">52.8%</td><td class="num">56.3%</td></tr>
+            <tr><td>False sensor alarms with intact sensors</td><td class="num">10.2 per min</td><td class="num">9.5 per min</td></tr>
+            <tr><td>False movement decisions at rest</td><td class="num">6.0 per min</td><td class="num">6.5 per min</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The arm followed the cause-aware policy, which acts on BioGazeFormer's two flags, in all eight sessions;
+        the two other policies were scored on the same recorded windows:
+      </p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Robot</th><th>Cause-aware</th><th>Confidence only</th><th>Always act</th></tr></thead>
+          <tbody>
+            <tr><td colspan="4"><b>All three sensors</b></td></tr>
+            <tr><td>Cued task executed</td><td class="num">79.5%</td><td class="num">83.0%</td><td class="num">82.1%</td></tr>
+            <tr><td>Unwanted task executed</td><td class="num">11.6%</td><td class="num">17.7%</td><td class="num">18.3%</td></tr>
+            <tr><td>Sensor message during faults</td><td class="num">88.9%</td><td class="num">0%</td><td class="num">0%</td></tr>
+            <tr><td>Waited during deliberation</td><td class="num">30.6%</td><td class="num">8.3%</td><td class="num">2.8%</td></tr>
+            <tr><td colspan="4"><b>Without EEG</b></td></tr>
+            <tr><td>Cued task executed</td><td class="num">70.3%</td><td class="num">76.6%</td><td class="num">75.0%</td></tr>
+            <tr><td>Unwanted task executed</td><td class="num">23.9%</td><td class="num">22.7%</td><td class="num">25.0%</td></tr>
+            <tr><td>Sensor message during faults</td><td class="num">75.0%</td><td class="num">0%</td><td class="num">0%</td></tr>
+            <tr><td>Waited during deliberation</td><td class="num">21.4%</td><td class="num">10.7%</td><td class="num">10.7%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        With all three sensors, the cause-aware policy executed a task the person did not want in 11.6% of
+        trials, against 17.7% for the confidence-only policy and 18.3% for always acting. It stopped with a
+        sensor message during 88.9% of the faults, waited through 30.6% of the deliberations (8.3% for
+        confidence only), and resumed a median of 0.38 s after a fault was removed. The price was caution: it
+        executed the cued task slightly less often (79.5% against 82–83%) and, like the confidence-only policy,
+        stopped about 13 times per minute with clear intent and intact sensors. Without EEG its advantage in
+        unwanted executions disappeared (23.9% against 22.7%).
+      </p>
+      <div class="callout">
+        <p>
+          <strong>What the live study does not show yet.</strong> With all three sensors the decoder flagged
+          every fault, but it named the right sensor in only about half of them, and it raised about 10 false
+          sensor alarms per minute with intact sensors. These are four participants, all men aged 20 to 25, and
+          the arm replays one fixed trajectory per task, so the experiment tests whether and when the robot
+          moves, not how it moves.
+        </p>
+      </div>
 
       <div class="next-nav">
         <a class="btn btn-ghost btn-sm" href="video-to-robot.html">← Video-to-Robot</a>
-        <a class="btn btn-primary btn-sm" href="../index.html#projects">All projects</a>
+        <a class="btn btn-primary btn-sm" href="fmri-connectome-abide.html">Next: fMRI connectomes</a>
       </div>
     </div>
   </div>

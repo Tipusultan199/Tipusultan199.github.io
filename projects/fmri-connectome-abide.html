@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autism from Resting-State fMRI Connectomes (ABIDE I) — Tipu Sultan</title>
+<meta name="description" content="An open, leakage-aware benchmark of 36 resting-state fMRI connectome pipelines for autism classification on ABIDE I: 805 participants from 17 sites, 0.71 balanced accuracy, and 0.70 on sites never seen in training.">
+<link rel="canonical" href="https://tipusultan199.github.io/projects/fmri-connectome-abide.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Autism from resting-state fMRI connectomes: a leakage-aware ABIDE I benchmark">
+<meta property="og:description" content="36 connectome pipelines, 805 participants, 17 sites: 0.71 balanced accuracy, 0.70 on unseen sites, and checks against site, head motion, age and sex.">
+<meta property="og:url" content="https://tipusultan199.github.io/projects/fmri-connectome-abide.html">
+<meta property="og:image" content="https://tipusultan199.github.io/assets/img/social/tipu-sultan-og.jpg">
+<meta property="og:image:alt" content="Tipu Sultan with a Kinova robot, EEG and eye-tracking equipment in the MechaRithm Lab.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="fMRI connectome benchmark (ABIDE I) — Tipu Sultan">
+<meta name="twitter:description" content="A leakage-aware autism classification benchmark on 805 participants from 17 sites.">
+<meta name="twitter:image" content="https://tipusultan199.github.io/assets/img/social/tipu-sultan-og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2334454f'/%3E%3Ctext x='32' y='43' font-family='monospace' font-size='30' font-weight='700' fill='%23ffbe00' text-anchor='middle'%3ETS%3C/text%3E%3C/svg%3E">
+
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Source+Serif+4:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Primary">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark" aria-hidden="true">TS</span>
+      <span>Tipu Sultan</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="../index.html#top">About</a></li>
+      <li><a href="../index.html#cv">CV</a></li>
+      <li><a href="../index.html#research">Research</a></li>
+      <li><a href="../index.html#videos">Videos</a></li>
+      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="../index.html#publications">Publications</a></li>
+      <li><a href="../index.html#skills">Skills</a></li>
+      <li><a href="../index.html#contact">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="icon-btn theme-toggle" type="button" aria-label="Switch colour theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.6M12 19.4V22M4.2 4.2l1.9 1.9M17.9 17.9l1.9 1.9M2 12h2.6M19.4 12H22M4.2 19.8l1.9-1.9M17.9 6.1l1.9-1.9"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+
+<section class="page-hero">
+  <div class="wrap">
+    <div class="breadcrumb">
+      <a href="../index.html#projects">Projects</a>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      <span>fMRI connectomes</span>
+    </div>
+
+    <h1>Autism from resting-state fMRI connectomes</h1>
+    <p class="page-lede">
+      An open, reproducible benchmark that asks whether functional connectivity can tell autistic
+      participants from controls in the multi-site <strong>ABIDE I</strong> dataset, and whether that
+      accuracy survives the classic pitfalls of multi-site neuroimaging: data leakage, scanner and site
+      effects, and head motion.
+    </p>
+
+    <dl class="meta-row">
+      <div class="meta-item"><dt>Type</dt><dd>Independent project · open source (MIT)</dd></div>
+      <div class="meta-item"><dt>Data</dt><dd>ABIDE I Preprocessed · 805 participants · 17 sites</dd></div>
+      <div class="meta-item"><dt>Design</dt><dd>36 pipelines · nested CV + leave-one-site-out</dd></div>
+      <div class="meta-item"><dt>Stack</dt><dd>Python · nilearn · scikit-learn · SLURM</dd></div>
+      <div class="meta-item"><dt>Full run</dt><dd>58 min on 32 CPUs</dd></div>
+    </dl>
+
+    <div class="hero-cta" style="margin-top:26px">
+      <a class="btn btn-primary btn-sm" href="https://github.com/Tipusultan199/fmri-connectome-abide" rel="noopener">Code on GitHub</a>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/Tipusultan199/fmri-connectome-abide/blob/main/results/default/RESULTS.md" rel="noopener">Full results</a>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/Tipusultan199/fmri-connectome-abide/blob/main/docs/METHODS.md" rel="noopener">Methods</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="prose">
+
+      <figure class="fig wide">
+        <a href="../assets/img/figures/fmri-benchmark.webp" title="Open full size">
+          <img src="../assets/img/figures/fmri-benchmark.webp" width="2023" height="1139" loading="lazy"
+             alt="Balanced accuracy with 95% intervals for all 36 pipelines, in three panels for the CC200, AAL and Harvard-Oxford atlases, under stratified cross-validation and leave-one-site-out. Correlation and tangent connectomes with linear classifiers reach about 0.61 to 0.71; partial correlation and random forests are lowest, between about 0.50 and 0.65.">
+        </a>
+        <figcaption><b>Figure 1.</b> Balanced accuracy of every pipeline (3 atlases × 3 connectivity measures × 4 classifiers) with 95% intervals, under stratified 10-fold cross-validation (blue) and leave-one-site-out (orange). The grey line is chance.</figcaption>
+      </figure>
+
+      <h2>The question</h2>
+      <p>
+        Resting-state functional connectivity is one of the most studied brain markers of autism, and
+        published accuracies on the ABIDE data vary widely. Part of that spread comes from how models are
+        evaluated. Steps fitted on all participants before the split, such as feature selection, site
+        harmonisation or the reference point of a tangent-space connectome, leak test information into
+        training. A classifier can also learn which scanner a participant was scanned on instead of their
+        diagnosis.
+      </p>
+      <p>
+        This project builds the standard pipeline carefully and reports numbers that survive those checks.
+        Every figure on this page is produced by the code from the public data.
+      </p>
+
+      <h2>The pipeline</h2>
+      <ol class="step-list">
+        <li><h3>Public, quality-checked data</h3><p>ABIDE I Preprocessed (C-PAC, band-pass filtered, no global signal regression), limited to the 871 of 1,112 participants who passed every quality rater's check. Scans shorter than 50 volumes and participants with empty regions are excluded, leaving 805 (376 autistic, 429 controls) from 17 sites. The code downloads the data; the repository does not redistribute them.</p></li>
+        <li><h3>Three atlases, three connectomes</h3><p>Region signals from the Craddock CC200 (200 regions), AAL (116) and Harvard-Oxford (111) atlases become correlation, partial-correlation and tangent-space connectomes, with Ledoit-Wolf shrinkage.</p></li>
+        <li><h3>Four classifiers, fitted without leakage</h3><p>Logistic regression (L2), linear SVM, ridge and random forest. Everything that is fitted, from the tangent-space reference and the scaler to the site harmoniser and the hyper-parameters, is fitted inside each training fold.</p></li>
+        <li><h3>Two kinds of test</h3><p>Repeated stratified 10-fold cross-validation (5 repeats, 50 folds, stratified by site and diagnosis) with corrected resampled-t intervals (Nadeau and Bengio, 2003), and leave-one-site-out, which holds out each institution in turn and bootstraps over sites for its interval.</p></li>
+        <li><h3>Checks against confounds</h3><p>Models given only age, sex, head motion or site; 1,000 permutations of the diagnosis labels within each site; ComBat site harmonisation; and regression of age, sex and motion out of every connection.</p></li>
+      </ol>
+
+      <h2>Results</h2>
+      <div class="metrics" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+        <div class="metric"><div class="metric-value">0.708</div><div class="metric-label">Balanced accuracy, stratified 10-fold CV (95% CI 0.677–0.739)</div></div>
+        <div class="metric"><div class="metric-value">0.695</div><div class="metric-label">Balanced accuracy on sites held out of training (95% CI 0.635–0.730)</div></div>
+        <div class="metric"><div class="metric-value">0.78</div><div class="metric-label">ROC AUC, stratified CV (0.77 leave-one-site-out)</div></div>
+        <div class="metric"><div class="metric-value">0.55</div><div class="metric-label">Best nuisance-only model: age, sex, head motion and site together</div></div>
+        <div class="metric"><div class="metric-value">0.001</div><div class="metric-label">Permutation p: none of 1,000 within-site label shuffles matched the real score</div></div>
+        <div class="metric"><div class="metric-value">16/17</div><div class="metric-label">Held-out sites with balanced accuracy above 0.5</div></div>
+      </div>
+      <p>
+        The best pipeline, CC200 regions with tangent-space connectivity and a linear SVM, separated autistic
+        participants from controls with a balanced accuracy of 0.708 and kept 0.695 on institutions it never
+        saw in training. The leading pipelines follow the recommendations of the large benchmark by Dadi et
+        al. (2019): functionally defined regions, tangent-space connectivity and ℓ2-regularised linear
+        classifiers. Partial correlation and random forests did worst.
+      </p>
+
+      <h3>Is it diagnosis, or something else?</h3>
+      <p>
+        Autistic participants moved more in the scanner (mean framewise displacement 0.125 against 0.093 mm),
+        and the share of autistic participants differs between sites, so a classifier could score above
+        chance without reading anything about autism from the connectome. On the same splits, models given
+        only these variables stayed close to chance, and the connectome model kept its accuracy after site
+        harmonisation and after the confounds were regressed out.
+      </p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Model (stratified CV, same splits)</th><th>Balanced accuracy [95% CI]</th></tr></thead>
+          <tbody>
+            <tr><td><b>Best connectome pipeline</b></td><td class="num"><b>0.708 [0.677, 0.739]</b></td></tr>
+            <tr><td>… with ComBat site harmonisation</td><td class="num">0.701 [0.666, 0.736]</td></tr>
+            <tr><td>… with age, sex and motion regressed out</td><td class="num">0.683 [0.655, 0.711]</td></tr>
+            <tr><td>Age + sex + head motion + site only</td><td class="num">0.549 [0.524, 0.574]</td></tr>
+            <tr><td>Site only</td><td class="num">0.542 [0.526, 0.559]</td></tr>
+            <tr><td>Head motion (mean framewise displacement) only</td><td class="num">0.539 [0.515, 0.564]</td></tr>
+            <tr><td>Age + sex only</td><td class="num">0.497 [0.482, 0.513]</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="fig">
+        <img src="../assets/img/figures/fmri-baselines.webp" width="1463" height="775" loading="lazy"
+             alt="Balanced accuracy with 95% intervals under stratified cross-validation and leave-one-site-out: chance 0.50; head motion 0.54 and 0.54; age and sex 0.50 and 0.50; site 0.54 and 0.50; age, sex, motion and site together 0.55 and 0.53; best connectome model 0.71 and 0.70.">
+        <figcaption><b>Figure 2.</b> The connectome model against models given only nuisance variables. A model of site alone can say nothing about a site it has never seen, so it falls to 0.50 under leave-one-site-out.</figcaption>
+      </figure>
+
+      <h3>Accuracy on each unseen site</h3>
+      <p>
+        Pooled over held-out sites, the model reached 0.695. It stayed above 0.5 on 16 of the 17
+        institutions, from 0.78 at USM and 0.76 at NYU, the largest site, down to 0.58 at Caltech; at
+        MAX_MUN it fell to 0.47. Three sites have only 7 to 9 participants, so their values are noisy.
+      </p>
+
+      <figure class="fig">
+        <img src="../assets/img/figures/fmri-loso-sites.webp" width="1303" height="1167" loading="lazy"
+             alt="Balanced accuracy on each held-out site: USM 0.78, NYU 0.76, CMU 0.75, Yale 0.74, Stanford 0.72, UM 0.71, SDSU 0.70, Olin 0.68, UCLA 0.67, Pitt 0.67, SBL 0.65, Leuven 0.65, Trinity 0.60, OHSU 0.60, KKI 0.60, Caltech 0.58, MAX_MUN 0.47; pooled 0.69.">
+        <figcaption><b>Figure 3.</b> Leave-one-site-out: balanced accuracy on each institution when it is held out of training, with its number of participants. The dark line marks the pooled value.</figcaption>
+      </figure>
+
+      <h2>What the model uses</h2>
+      <p>
+        For a linear model, activation patterns (Haufe et al., 2014) show which connections carry the
+        signal. Of the 20 most informative connections, 16 are weaker in autism, 11 of them between the left
+        and right hemispheres, in line with the interhemispheric under-connectivity reported for ABIDE (Di
+        Martino et al., 2014). Three of the four stronger connections link the thalamus to temporal or
+        parietal cortex, as in the subcortical–cortical over-connectivity described by Cerliani et al. (2015).
+      </p>
+
+      <figure class="fig">
+        <img src="../assets/img/figures/fmri-connectome.webp" width="1460" height="700" loading="lazy"
+             alt="Three glass-brain views of the 20 most informative connections of the best model: 16 blue connections that are weaker in autism, many of them crossing between the hemispheres, and 4 red connections that are stronger in autism.">
+        <figcaption><b>Figure 4.</b> The 20 connections with the largest activation-pattern weights in the best pipeline, refitted on all participants (red: higher in autism; blue: lower). They describe what the model relies on, not a causal mechanism.</figcaption>
+      </figure>
+
+      <h2>Reproducibility</h2>
+      <ul>
+        <li>A command-line tool runs each stage (<code>prepare</code>, <code>run</code>, <code>report</code>) from a YAML configuration, with SLURM scripts for a cluster. The full benchmark took 58 minutes on 32 CPUs; a quick configuration takes about 5 minutes on 8.</li>
+        <li>64 automated tests and a smoke run of every stage on synthetic data run in GitHub Actions on Python 3.10 and 3.13.</li>
+        <li>Every table and figure in the results report is regenerated by the code; nothing is edited by hand.</li>
+      </ul>
+
+      <h2>Limitations</h2>
+      <p>
+        A balanced accuracy of about 0.70 is in line with other large multi-site ABIDE studies, and it is far
+        from a diagnostic test: the model describes group differences across 805 people, not an individual
+        diagnosis. Most participants are male (83%), with a mean age of about 16 years, and diagnoses come
+        from the contributing sites. The per-site results show that accuracy depends on where people were
+        scanned. Hyper-parameters are tuned on AUC, which ignores the decision threshold, so heavily
+        regularised pipelines can have a balanced accuracy well below their AUC.
+      </p>
+
+      <div class="next-nav">
+        <a class="btn btn-ghost btn-sm" href="information-fusion.html">← BioGazeFormer</a>
+        <a class="btn btn-primary btn-sm" href="nyc-traffic-crashes.html">Next: NYC Traffic Crashes</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>© <span id="year">2026</span> Tipu Sultan · Saint Louis University</div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="https://github.com/Tipusultan199" rel="noopener">GitHub</a>
+      <a href="https://scholar.google.com/citations?user=QmYyXBIAAAAJ&amp;hl=en" rel="noopener">Scholar</a>
+      <a href="https://www.linkedin.com/in/tipu-sultan-2633a91b4/" rel="noopener">LinkedIn</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

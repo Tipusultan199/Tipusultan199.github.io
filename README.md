@@ -14,7 +14,9 @@ at Saint Louis University (MechaRithm Lab).
 | `projects/neurocommitssm.html` | NeuroCommitSSM — IROS 2026 |
 | `projects/trisafe-trans.html` | TriSaFe-Trans — BioRob 2026 |
 | `projects/video-to-robot.html` | Video-to-robot imitation learning — T-RO, in preparation |
-| `projects/information-fusion.html` | BioGazeFormer: sensor fault or unclear intent — results, manuscript in preparation |
+| `projects/information-fusion.html` | BioGazeFormer: sensor fault or unclear intent — offline and live results, manuscript in preparation |
+| `projects/fmri-connectome-abide.html` | Autism from resting-state fMRI connectomes (ABIDE I) — open-source benchmark |
+| `projects/nyc-traffic-crashes.html` | NYC Traffic Crashes 2025 — interactive Excel dashboard |
 
 ## Structure
 
