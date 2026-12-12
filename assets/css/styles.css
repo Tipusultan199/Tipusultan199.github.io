@@ -1082,6 +1082,12 @@ section.alt { background: var(--bg-subtle); }
   background: var(--surface-2); border: 1px solid var(--border);
   padding: 1px 6px; border-radius: var(--radius-sm); color: var(--text); overflow-wrap: anywhere;
 }
+.prose pre {
+  margin: 1.6em 0; padding: 16px 18px; overflow-x: auto; overscroll-behavior-inline: contain;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-family: var(--font-mono); font-size: .8125rem; line-height: 1.6; color: var(--text);
+}
+.prose pre code { background: none; border: 0; padding: 0; font-size: inherit; overflow-wrap: normal; }
 
 .callout {
   border-left: 3px solid var(--accent);

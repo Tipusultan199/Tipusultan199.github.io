@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>US Hospital Quality in SQL — Tipu Sultan</title>
+<meta name="description" content="A SQL analysis of the quality data Medicare publishes for 5,435 US hospitals: a SQLite star schema, data-quality checks that stop the build, and ten queries on readmissions, deaths, star ratings, patient experience and emergency-department times.">
+<link rel="canonical" href="https://tipusultan199.github.io/projects/hospital-quality-sql.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="US hospital quality in SQL: Medicare's public data on 5,435 hospitals">
+<meta property="og:description" content="Seven public CMS datasets in a SQLite star schema, 14 data-quality checks and ten analysis queries: readmissions by condition, state, owner and size; deaths; star ratings; patient experience; ED times.">
+<meta property="og:url" content="https://tipusultan199.github.io/projects/hospital-quality-sql.html">
+<meta property="og:image" content="https://tipusultan199.github.io/assets/img/social/tipu-sultan-og.jpg">
+<meta property="og:image:alt" content="Tipu Sultan with a Kinova robot, EEG and eye-tracking equipment in the MechaRithm Lab.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="US hospital quality in SQL — Tipu Sultan">
+<meta name="twitter:description" content="Seven public CMS datasets in a SQLite star schema, with checks that stop the build and ten analysis queries.">
+<meta name="twitter:image" content="https://tipusultan199.github.io/assets/img/social/tipu-sultan-og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2334454f'/%3E%3Ctext x='32' y='43' font-family='monospace' font-size='30' font-weight='700' fill='%23ffbe00' text-anchor='middle'%3ETS%3C/text%3E%3C/svg%3E">
+
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Source+Serif+4:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Primary">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark" aria-hidden="true">TS</span>
+      <span>Tipu Sultan</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="../index.html#top">About</a></li>
+      <li><a href="../index.html#cv">CV</a></li>
+      <li><a href="../index.html#research">Research</a></li>
+      <li><a href="../index.html#videos">Videos</a></li>
+      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="../index.html#publications">Publications</a></li>
+      <li><a href="../index.html#skills">Skills</a></li>
+      <li><a href="../index.html#contact">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="icon-btn theme-toggle" type="button" aria-label="Switch colour theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.6M12 19.4V22M4.2 4.2l1.9 1.9M17.9 17.9l1.9 1.9M2 12h2.6M19.4 12H22M4.2 19.8l1.9-1.9M17.9 6.1l1.9-1.9"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+
+<section class="page-hero">
+  <div class="wrap">
+    <div class="breadcrumb">
+      <a href="../index.html#projects">Projects</a>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      <span>Hospital quality in SQL</span>
+    </div>
+
+    <h1>US hospital quality, in SQL</h1>
+    <p class="page-lede">
+      A SQL analysis of the quality data Medicare publishes for <strong>5,435 US hospitals</strong>:
+      readmissions, deaths, patient-survey scores, emergency-department times and spending. A small Python
+      driver loads seven public CMS files into SQLite; everything after that, from cleaning the data to the
+      statistics, is SQL.
+    </p>
+
+    <dl class="meta-row">
+      <div class="meta-item"><dt>Type</dt><dd>Independent project · open source (MIT)</dd></div>
+      <div class="meta-item"><dt>Data</dt><dd>CMS Provider Data Catalog · 7 public datasets</dd></div>
+      <div class="meta-item"><dt>Design</dt><dd>Staging · star schema · 14 checks · 10 queries</dd></div>
+      <div class="meta-item"><dt>Stack</dt><dd>SQL · SQLite · Python standard library</dd></div>
+      <div class="meta-item"><dt>Tests</dt><dd>20 · SQL statistics rechecked in Python</dd></div>
+    </dl>
+
+    <div class="hero-cta" style="margin-top:26px">
+      <a class="btn btn-primary btn-sm" href="https://github.com/Tipusultan199/hospital-quality-sql" rel="noopener">Code on GitHub</a>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/Tipusultan199/hospital-quality-sql/blob/main/results/RESULTS.md" rel="noopener">Full results</a>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/Tipusultan199/hospital-quality-sql/blob/main/docs/DATA_MODEL.md" rel="noopener">Data model</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="prose">
+
+      <figure class="fig">
+        <a href="../assets/img/figures/sql-correlations.webp" title="Open full size">
+          <img src="../assets/img/figures/sql-correlations.webp" width="1320" height="1268" loading="lazy"
+             alt="Two dot plots of correlations across hospitals, with 95% confidence intervals. Top: death rate against readmission rate for five conditions, all close to zero except bypass surgery at 0.27. Bottom: eleven patient-survey scores against the hospital-wide readmission rate, all negative, from -0.39 for discharge information to -0.17 for a restful environment.">
+        </a>
+        <figcaption><b>Figure 1.</b> Correlations across hospitals, with 95% Fisher z intervals, all computed in SQL: death rate against readmission rate for the same condition (top), and patient-survey scores against the hospital-wide readmission rate (bottom).</figcaption>
+      </figure>
+
+      <h2>The question</h2>
+      <p>
+        Medicare publishes each hospital's results on readmissions, deaths, patient experience,
+        emergency-department waits and spending as public files on its Provider Data Catalog. This
+        project turns seven of them into one tested SQLite database and asks how hospitals differ: by
+        condition, state, owner, size and star rating, and whether good results on one measure go with good
+        results on another.
+      </p>
+      <p>
+        It compares groups of hospitals; it does not rank or name individual hospitals. The project is not
+        affiliated with or endorsed by the Centers for Medicare &amp; Medicaid Services (CMS).
+      </p>
+
+      <h2>How it is built</h2>
+      <ol class="step-list">
+        <li><h3>Raw: loaded exactly as published</h3><p>A Python driver with no dependencies downloads the seven CSV files, records each file's release date and SHA-256 checksum, and loads them into SQLite as text, so nothing is lost or guessed. Facility IDs keep their leading zeros.</p></li>
+        <li><h3>Staging: typed and cleaned</h3><p>CMS writes missing values as words, such as "Not Available" or "Too Few to Report", which SQLite would silently cast to 0. Only values that look like numbers become numbers, and dates become ISO 8601.</p></li>
+        <li><h3>A star schema</h3><p>Dimensions for hospitals, states, conditions and measures; fact tables for the readmissions program, the other quality measures and the patient survey; and a scorecard mart with one row per hospital for spreadsheets or BI tools.</p></li>
+        <li><h3>Checks that stop the build</h3><p>14 data-quality checks: every row carried through every layer, no number lost in conversion, keys, ranges, and excess ratio = predicted / expected rate. The 10 error checks stop the build; the 4 informational ones are reported, such as 37 hospitals in the readmissions file that are no longer in the hospital list.</p></li>
+        <li><h3>Ten analysis queries</h3><p>One query per question. Each file opens with a comment that becomes its section in the results report, next to the query's output.</p></li>
+      </ol>
+
+      <h2>Findings</h2>
+      <p>
+        From the CMS releases of November and December 2026. The measures cover different periods between
+        July 2021 and December 2025.
+      </p>
+      <div class="metrics" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+        <div class="metric"><div class="metric-value">83%</div><div class="metric-label">of the 2,833 hospitals in Medicare's readmissions program have more readmissions than expected for at least one of six conditions</div></div>
+        <div class="metric"><div class="metric-value">47–50%</div><div class="metric-label">of hospitals are above expected for any one condition</div></div>
+        <div class="metric"><div class="metric-value">53–95%</div><div class="metric-label">The share with at least one excess ratio by state, from Oregon to Nevada</div></div>
+        <div class="metric"><div class="metric-value">73% → 31%</div><div class="metric-label">Readmission ratios above 1, from 1-star to 5-star hospitals</div></div>
+        <div class="metric"><div class="metric-value">−0.39</div><div class="metric-label">Correlation of patients' ratings of discharge information with the hospital-wide readmission rate</div></div>
+        <div class="metric"><div class="metric-value">96%</div><div class="metric-label">of 41,231 hospital results that CMS tests are "no different from the national rate"</div></div>
+      </div>
+
+      <h3>Excess readmissions: common overall, about half per condition</h3>
+      <p>
+        Medicare's Hospital Readmissions Reduction Program (HRRP) compares each hospital's 30-day
+        readmissions after six kinds of stay with the number expected for an average hospital treating the
+        same patients. 83% of the 2,833 hospitals with an excess readmission ratio are above 1 for at least
+        one condition, but for each condition separately the share is 47–50%, and the ratios are tightly
+        bunched: for heart failure, 80% of hospitals fall between 0.92 and 1.09. Hip and knee replacement
+        varies most, with 23% of hospitals above 1.10.
+      </p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Condition</th><th>Hospitals</th><th>Median</th><th>P10–P90</th><th>Above 1</th><th>Above 1.10</th></tr></thead>
+          <tbody>
+            <tr><td>Pneumonia</td><td class="num">2,715</td><td class="num">0.996</td><td class="num" style="white-space:nowrap">0.924–1.088</td><td class="num">46.8%</td><td class="num">7.6%</td></tr>
+            <tr><td>Heart failure</td><td class="num">2,621</td><td class="num">0.998</td><td class="num" style="white-space:nowrap">0.924–1.085</td><td class="num">48.9%</td><td class="num">6.8%</td></tr>
+            <tr><td>COPD</td><td class="num">2,323</td><td class="num">0.997</td><td class="num" style="white-space:nowrap">0.949–1.060</td><td class="num">47.2%</td><td class="num">2.9%</td></tr>
+            <tr><td>Heart attack (AMI)</td><td class="num">1,736</td><td class="num">0.999</td><td class="num" style="white-space:nowrap">0.920–1.084</td><td class="num">49.7%</td><td class="num">6.6%</td></tr>
+            <tr><td>Hip or knee replacement</td><td class="num">1,447</td><td class="num">0.992</td><td class="num" style="white-space:nowrap">0.828–1.206</td><td class="num">47.9%</td><td class="num">23.2%</td></tr>
+            <tr><td>Bypass surgery (CABG)</td><td class="num">878</td><td class="num">1.000</td><td class="num" style="white-space:nowrap">0.884–1.118</td><td class="num">49.9%</td><td class="num">13.2%</td></tr>
+            <tr><td><b>Any of the six</b></td><td class="num"><b>2,833</b></td><td class="num">–</td><td class="num">–</td><td class="num"><b>83.2%</b></td><td class="num"><b>27.1%</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Location matters</h3>
+      <p>
+        The share of hospitals with at least one ratio above 1 ranges from 53% in Oregon to 95% in Nevada.
+        The ten states with the lowest shares are all in the West or the Midwest, and so are the ten with
+        the lowest mean ratios. Most states have between 15 and 100 hospitals in the program, so each
+        state's share is uncertain by several points either way.
+      </p>
+
+      <figure class="fig">
+        <a href="../assets/img/figures/sql-states.webp" title="Open full size">
+          <img src="../assets/img/figures/sql-states.webp" width="1320" height="2235" loading="lazy"
+             alt="Dot plot by Census region: share of hospitals with at least one excess readmission ratio above 1 in each state with 15 or more hospitals, with 95% confidence intervals. Shares range from 53% in Oregon to 95% in Nevada; the lowest states are in the West and Midwest. All hospitals: 83%.">
+        </a>
+        <figcaption><b>Figure 2.</b> Share of hospitals with at least one excess readmission ratio above 1, by state and Census region, for states with 15 or more hospitals in the program (number in brackets), with 95% Wilson intervals computed in SQL. The dashed line is the share for all hospitals, 83%.</figcaption>
+      </figure>
+
+      <h3>Owners and size</h3>
+      <p>
+        55% of for-profit hospitals' ratios are above 1, against 46% of non-profit hospitals' (mean ratio
+        1.017 against 0.998). Size seems to matter more than it does: 92% of the largest quarter of hospitals
+        by Medicare admissions have at least one ratio above 1, against 65% of the smallest quarter. That is
+        mostly because large hospitals have ratios for more conditions (5.6 against 2.4 on average); the
+        share of their ratios above 1 differs much less (48% against 43%).
+      </p>
+
+      <h3>Readmissions, deaths and patient experience</h3>
+      <p>
+        A hospital's readmission performance is partly shared across conditions: its ratios for different
+        conditions are all positively correlated, from r&nbsp;=&nbsp;0.10 (bypass surgery and COPD) to 0.37 (heart
+        failure and pneumonia). There is no sign that hospitals with fewer readmissions have more deaths
+        (Figure 1, top): for heart failure, pneumonia, COPD and heart attack, the 30-day readmission and
+        death rates for the same condition are close to uncorrelated (r between −0.06 and 0.08), and for
+        bypass surgery, hospitals with more readmissions also have more deaths (r&nbsp;=&nbsp;0.27). All eleven
+        patient-survey scores correlate negatively with the hospital-wide readmission rate (Figure 1,
+        bottom), most strongly discharge information (r&nbsp;=&nbsp;−0.39) and symptoms after the stay (−0.34).
+      </p>
+
+      <h3>Star ratings</h3>
+      <p>
+        Hospitals with more stars have fewer excess readmissions, fewer deaths and lower Medicare spending,
+        although spending is not part of the rating. The first two are partly built in, because readmissions
+        and deaths are inputs to the rating. In the table, mortality is CMS's hospital-wide death rate, and
+        spending is Medicare spending per episode of care relative to the national median (1 = median).
+      </p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Rating</th><th>Hospitals</th><th>Ratios above 1</th><th>Mortality</th><th>Spending</th></tr></thead>
+          <tbody>
+            <tr><td>1 star</td><td class="num">198</td><td class="num">72.5%</td><td class="num">4.62%</td><td class="num">1.044</td></tr>
+            <tr><td>2 stars</td><td class="num">659</td><td class="num">61.1%</td><td class="num">4.24%</td><td class="num">1.008</td></tr>
+            <tr><td>3 stars</td><td class="num">981</td><td class="num">50.0%</td><td class="num">3.96%</td><td class="num">0.999</td></tr>
+            <tr><td>4 stars</td><td class="num">944</td><td class="num">38.8%</td><td class="num">3.74%</td><td class="num">0.981</td></tr>
+            <tr><td>5 stars</td><td class="num">384</td><td class="num">30.7%</td><td class="num">3.37%</td><td class="num">0.963</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Comparisons with the national rate, and emergency departments</h3>
+      <p>
+        CMS seldom finds a hospital different from the national rate. For the 16 measures where it publishes
+        a statistical comparison (patient safety and some outpatient and surgical measures), 96% of 41,231
+        hospital results are "no different from the national rate", 1% are better and 2% worse. Busier
+        emergency departments are slower: patients sent home spend a median of 120 minutes in low-volume
+        departments and 194 in very-high-volume ones, and in every volume group the Northeast is slowest
+        (144 to 216 minutes).
+      </p>
+
+      <h2>The SQL</h2>
+      <p>
+        The queries build each result step by step with CTEs and <code>UNION ALL</code>. Window functions
+        give medians and percentiles (<code>ROW_NUMBER</code> and <code>COUNT(*) OVER</code>, since SQLite has
+        no <code>MEDIAN</code>), size quarters (<code>NTILE</code>) and the state ranking (<code>RANK</code>).
+        Conditional aggregation pivots measures into columns, self-joins pair each hospital's conditions and
+        match each readmission measure with its death measure, and Pearson correlations, Fisher z intervals
+        and Wilson score intervals are computed in plain SQL. The data-quality checks use
+        <code>pragma_foreign_key_check</code> and <code>GLOB</code> patterns.
+      </p>
+<pre><code>-- Percentiles of the excess readmission ratio for each condition.
+-- SQLite has no MEDIAN() or PERCENTILE(): take the values at the right ranks.
+WITH ranked AS (
+  SELECT condition_code,
+         excess_readmission_ratio AS ratio,
+         ROW_NUMBER() OVER (PARTITION BY condition_code
+                            ORDER BY excess_readmission_ratio) AS position,
+         COUNT(*) OVER (PARTITION BY condition_code) AS n
+  FROM fact_hrrp
+  WHERE excess_readmission_ratio IS NOT NULL
+)
+SELECT condition_code,
+       MAX(CASE WHEN position = (n * 10 + 99) / 100 THEN ratio END) AS p10,
+       AVG(CASE WHEN position IN ((n + 1) / 2, (n + 2) / 2)
+                THEN ratio END) AS median,
+       MAX(CASE WHEN position = (n * 90 + 99) / 100 THEN ratio END) AS p90
+FROM ranked
+GROUP BY condition_code;</code></pre>
+      <p>
+        This is a shortened version of
+        <a href="https://github.com/Tipusultan199/hospital-quality-sql/blob/main/sql/analysis/01_readmissions_by_condition.sql" rel="noopener">01_readmissions_by_condition.sql</a>;
+        it returns the percentiles in the table above. The tests recompute the medians, percentiles,
+        correlations and confidence intervals in Python, straight from the CSV files, and compare them with
+        the SQL results.
+      </p>
+
+      <h2>Reproducibility</h2>
+      <ul>
+        <li>One command, <code>python -m hqsql all</code>, downloads about 260 MB, builds the database and writes the results. A file is downloaded again only when CMS publishes a new release.</li>
+        <li>Nothing to install beyond Python 3.10 or later. The database is an ordinary SQLite file that DB Browser for SQLite, DBeaver, R or Python can open.</li>
+        <li>20 tests on synthetic data with the real files' columns, a lint check and a full synthetic build run in GitHub Actions on Python 3.10, 3.12 and 3.13.</li>
+        <li>The results report, its tables and its figures are written by the code; nothing is edited by hand. The CMS data are not stored in the repository.</li>
+      </ul>
+
+      <h2>Caveats</h2>
+      <p>
+        An excess readmission ratio above 1 is not the same as a penalty: since fiscal year 2019, CMS has
+        compared each ratio with the median of a peer group of hospitals with a similar share of patients
+        eligible for both Medicare and Medicaid. CMS adjusts readmission and death rates for patients' age
+        and illnesses, but not for income, housing or support at home, so differences between states or
+        owners can reflect the patients as well as the care. The correlations are between hospitals, not
+        patients, and do not show cause and effect. CMS publishes no result for a hospital with too few
+        cases and pulls the ratios of hospitals with few cases towards 1, so small hospitals are
+        underrepresented. The HRRP ratios cover July 2021 to June 2024, while the other measures run up to
+        December 2025.
+      </p>
+
+      <div class="next-nav">
+        <a class="btn btn-ghost btn-sm" href="sleep-staging-ubm.html">← Sleep staging</a>
+        <a class="btn btn-primary btn-sm" href="nyc-traffic-crashes.html">Next: NYC Traffic Crashes</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>© <span id="year">2026</span> Tipu Sultan · Saint Louis University</div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="https://github.com/Tipusultan199" rel="noopener">GitHub</a>
+      <a href="https://scholar.google.com/citations?user=QmYyXBIAAAAJ&amp;hl=en" rel="noopener">Scholar</a>
+      <a href="https://www.linkedin.com/in/tipu-sultan-2633a91b4/" rel="noopener">LinkedIn</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

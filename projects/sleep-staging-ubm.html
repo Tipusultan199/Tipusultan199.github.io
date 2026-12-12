@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sleep Staging with a Brain Foundation Model — Tipu Sultan</title>
+<meta name="description" content="An independent clinical validation of Meta's Universal Brain Model for five-stage sleep scoring from EEG: 151 hospital patients, seven models, the measures a sleep physician reads, and a second dataset from another lab.">
+<link rel="canonical" href="https://tipusultan199.github.io/projects/sleep-staging-ubm.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Does a brain foundation model score sleep like a technician?">
+<meta property="og:description" content="Meta's Universal Brain Model against band-power features on 151 patients: better linear features (κ 0.68 vs 0.57), matched once temporal context is added, and a read-out that failed on another recording setup.">
+<meta property="og:url" content="https://tipusultan199.github.io/projects/sleep-staging-ubm.html">
+<meta property="og:image" content="https://tipusultan199.github.io/assets/img/social/tipu-sultan-og.jpg">
+<meta property="og:image:alt" content="Tipu Sultan with a Kinova robot, EEG and eye-tracking equipment in the MechaRithm Lab.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sleep staging with a brain foundation model — Tipu Sultan">
+<meta name="twitter:description" content="An independent validation of Meta's Universal Brain Model for sleep scoring on 151 patients and a second dataset.">
+<meta name="twitter:image" content="https://tipusultan199.github.io/assets/img/social/tipu-sultan-og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2334454f'/%3E%3Ctext x='32' y='43' font-family='monospace' font-size='30' font-weight='700' fill='%23ffbe00' text-anchor='middle'%3ETS%3C/text%3E%3C/svg%3E">
+
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Source+Serif+4:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Primary">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark" aria-hidden="true">TS</span>
+      <span>Tipu Sultan</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="../index.html#top">About</a></li>
+      <li><a href="../index.html#cv">CV</a></li>
+      <li><a href="../index.html#research">Research</a></li>
+      <li><a href="../index.html#videos">Videos</a></li>
+      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="../index.html#publications">Publications</a></li>
+      <li><a href="../index.html#skills">Skills</a></li>
+      <li><a href="../index.html#contact">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="icon-btn theme-toggle" type="button" aria-label="Switch colour theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.6M12 19.4V22M4.2 4.2l1.9 1.9M17.9 17.9l1.9 1.9M2 12h2.6M19.4 12H22M4.2 19.8l1.9-1.9M17.9 6.1l1.9-1.9"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+
+<section class="page-hero">
+  <div class="wrap">
+    <div class="breadcrumb">
+      <a href="../index.html#projects">Projects</a>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      <span>Sleep staging</span>
+    </div>
+
+    <h1>Does a brain foundation model score sleep like a technician?</h1>
+    <p class="page-lede">
+      An independent clinical validation of Meta's <strong>Universal Brain Model</strong> (UBM) for
+      five-stage sleep scoring from EEG. It rebuilds the published comparison on the same nights, then
+      tests the model against strong baselines, on the measures a sleep physician reads, and on a second
+      dataset from another lab. The project is not affiliated with or endorsed by Meta.
+    </p>
+
+    <dl class="meta-row">
+      <div class="meta-item"><dt>Type</dt><dd>Independent project · open source (MIT)</dd></div>
+      <div class="meta-item"><dt>Data</dt><dd>HMC: 151 patients · Sleep-EDF: 153 nights of 78 people</dd></div>
+      <div class="meta-item"><dt>Design</dt><dd>7 models · 5-fold CV over patients · external test</dd></div>
+      <div class="meta-item"><dt>Stack</dt><dd>Python · PyTorch · scikit-learn · MNE · SLURM</dd></div>
+      <div class="meta-item"><dt>Full run</dt><dd>42 min on one GPU + 42 min on 32 CPUs</dd></div>
+    </dl>
+
+    <div class="hero-cta" style="margin-top:26px">
+      <a class="btn btn-primary btn-sm" href="https://github.com/Tipusultan199/sleep-staging-ubm" rel="noopener">Code on GitHub</a>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/Tipusultan199/sleep-staging-ubm/blob/main/results/default/RESULTS.md" rel="noopener">Full results</a>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/Tipusultan199/sleep-staging-ubm/blob/main/docs/METHODS.md" rel="noopener">Methods</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="prose">
+
+      <figure class="fig wide">
+        <a href="../assets/img/figures/sleep-hypnogram.webp" title="Open full size">
+          <img src="../assets/img/figures/sleep-hypnogram.webp" width="1993" height="715" loading="lazy"
+             alt="Two hypnograms of the same night, plotted against hours after lights off, from 0 to about 8.4: the technician's scoring on top and the model's below, each stepping between wake, REM, N1, N2 and N3. The model follows the same sleep cycles, including the long N3 periods and a half-hour awakening after six hours, but changes stage less often than the technician.">
+        </a>
+        <figcaption><b>Figure 1.</b> One held-out night (SN066), scored by the sleep technician (top) and by the UBM with eye and chin channels, temporal context and HMM smoothing (bottom). Its Cohen's κ of 0.73 is this model's median over all nights.</figcaption>
+      </figure>
+
+      <h2>The question</h2>
+      <p>
+        Sleep stages are still scored by hand, 30 seconds at a time, and two trained technicians agree on
+        only about 83% of epochs (Rosenberg and Van Hout, 2013). Meta's Universal Brain Model is a brain
+        foundation model whose authors report 79% balanced accuracy for sleep staging over 31 nights of a
+        hospital sleep database, against 69% for band-power features with the same read-out. Its model
+        card rules out clinical use "without validation on the target population, device and task".
+      </p>
+      <p>
+        This project is that validation for clinical sleep scoring. It asks whether the published number
+        holds, and whether the model's advantage survives the context and smoothing that real sleep
+        scorers use, the clinical summaries a physician reads, a failing electrode, and recordings from
+        another lab.
+      </p>
+
+      <h2>The study</h2>
+      <ol class="step-list">
+        <li><h3>Two open datasets</h3><p>The HMC sleep staging database: 151 patients of a Dutch hospital sleep centre (2018), four EEG channels at 256 Hz, scored by technicians to AASM rules. Sleep-EDF: 153 nights of 78 healthy people aged 25 to 101, recorded at home in 1987–1991 with two EEG channels at 100 Hz. The code downloads both from PhysioNet and checks every file against its published checksum; the repository holds no data.</p></li>
+        <li><h3>The published comparison, rebuilt</h3><p>The authors' 31 test nights, rebuilt from their benchmark code and matched night for night, with every model trained on the other 120.</p></li>
+        <li><h3>Seven models</h3><p>Frozen UBM embeddings (768 values per 30-second epoch; nothing is fine-tuned) against 19 hand-crafted band-power features per channel, each with a linear read-out or with ±2 epochs of context and HMM smoothing, optionally with eye (EOG) and chin (EMG) channels. YASA, a published sleep scorer, is the reference, applied without retraining.</p></li>
+        <li><h3>Clinical questions</h3><p>Total sleep time, sleep efficiency, latencies, wake after sleep onset and stage percentages (Bland–Altman and ICC); calibration of the stage probabilities; learning curves from one scored night to all of them; and one EEG electrode made flat, noisy or missing.</p></li>
+        <li><h3>Careful statistics</h3><p>5-fold cross-validation over patients, with hyperparameters chosen inside the training patients only; 95% intervals from bootstrapping whole nights; paired Wilcoxon tests per night with Holm correction.</p></li>
+      </ol>
+
+      <h2>Results</h2>
+      <div class="metrics" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+        <div class="metric"><div class="metric-value">0.71</div><div class="metric-label">Cohen's κ with the technicians for the best models (95% CI 0.69–0.73); two human scorers agree at about 0.76</div></div>
+        <div class="metric"><div class="metric-value">+0.11</div><div class="metric-label">κ gain of UBM embeddings over band powers with a linear read-out, on both datasets</div></div>
+        <div class="metric"><div class="metric-value">75.8%</div><div class="metric-label">Balanced accuracy of the UBM linear probe on the authors' 31 test nights (published: 79%)</div></div>
+        <div class="metric"><div class="metric-value">0.26</div><div class="metric-label">κ of the UBM on Sleep-EDF when trained on HMC, against 0.61 for band powers</div></div>
+        <div class="metric"><div class="metric-value">3 min</div><div class="metric-label">Mean difference from the technician in total sleep time (ICC 0.94–0.95)</div></div>
+        <div class="metric"><div class="metric-value">−0.03</div><div class="metric-label">Change in κ for the UBM with one EEG electrode flat, against −0.09 for band powers</div></div>
+      </div>
+      <p>
+        On all 151 HMC nights (137,076 scored epochs, each night held out of training once), the best models
+        agree with the technicians at κ&nbsp;0.71. With a linear read-out, frozen UBM embeddings are clearly the
+        better features: κ&nbsp;0.68 against 0.57, better on 93% of nights. Standard sleep-scoring practice
+        closes the gap, though. With ±2 epochs of context and HMM smoothing, band powers reach 0.70 against
+        0.71 for the UBM (Holm p&nbsp;=&nbsp;0.088), and with eye and chin channels added both reach 0.71. All of
+        them beat YASA applied without retraining (0.65) and stay below the agreement between two human
+        scorers.
+      </p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Model (151 HMC nights)</th><th>Inputs</th><th>Cohen's κ [95% CI]</th><th>Balanced accuracy</th></tr></thead>
+          <tbody>
+            <tr><td><b>UBM · context + HMM</b></td><td>EEG</td><td class="num"><b>0.71 [0.69, 0.73]</b></td><td class="num"><b>75.1%</b></td></tr>
+            <tr><td>Band powers · context + HMM</td><td>EEG</td><td class="num">0.70 [0.68, 0.72]</td><td class="num">73.2%</td></tr>
+            <tr><td>UBM · linear probe</td><td>EEG</td><td class="num">0.68 [0.66, 0.70]</td><td class="num">74.4%</td></tr>
+            <tr><td>Band powers · linear</td><td>EEG</td><td class="num">0.57 [0.55, 0.59]</td><td class="num">66.0%</td></tr>
+            <tr><td>Band powers + EOG/EMG · context + HMM</td><td>EEG, EOG, EMG</td><td class="num">0.71 [0.69, 0.73]</td><td class="num">74.2%</td></tr>
+            <tr><td>UBM + EOG/EMG · context + HMM</td><td>EEG, EOG, EMG</td><td class="num">0.71 [0.69, 0.73]</td><td class="num">75.5%</td></tr>
+            <tr><td>YASA · pre-trained, not retrained</td><td>EEG, EOG, EMG</td><td class="num">0.65 [0.63, 0.67]</td><td class="num">69.5%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="fig wide">
+        <a href="../assets/img/figures/sleep-benchmark.webp" title="Open full size">
+          <img src="../assets/img/figures/sleep-benchmark.webp" width="2066" height="945" loading="lazy"
+             alt="Left: Cohen's kappa with 95% intervals for seven models: UBM with context and HMM 0.71, band powers with context and HMM 0.70, UBM linear probe 0.68, band powers linear 0.57, band powers with EOG and EMG 0.71, UBM with EOG and EMG 0.71, and YASA 0.65. Right: F1 score per sleep stage for each model; N1 is the lowest for every model, between 0.34 and 0.46, and the other stages range from 0.68 to 0.87.">
+        </a>
+        <figcaption><b>Figure 2.</b> Agreement with the technicians on the 151 HMC nights: Cohen's κ with 95% intervals over nights (left) and F1 score per sleep stage (right). Blue: UBM; orange: band-power features; grey: YASA.</figcaption>
+      </figure>
+
+      <h3>Does the published number hold?</h3>
+      <p>
+        Largely. On the authors' 31 test nights, the UBM's linear probe reaches 75.8% balanced accuracy
+        (95% CI 73.1–78.3) against the published 79%, and band powers 68.4% against 69%: a lead of 7 points
+        rather than 10. The best model here, the UBM with eye and chin channels, context and HMM, reaches
+        76.9%.
+      </p>
+
+      <h3>With few scored nights</h3>
+      <p>
+        Trained on a single night, the UBM reaches κ&nbsp;0.45 on HMC against 0.36 for band powers. On
+        Sleep-EDF, which is not in the model's pretraining configuration, the two are level at one night
+        (0.40 against 0.41), the UBM leads only at two (0.52 against 0.47), and from five nights on band
+        powers match or lead. Exposure to HMC during pretraining, or Sleep-EDF's different montage and
+        population, could explain the difference; this study cannot tell which.
+      </p>
+
+      <figure class="fig wide">
+        <a href="../assets/img/figures/sleep-label-efficiency.webp" title="Open full size">
+          <img src="../assets/img/figures/sleep-label-efficiency.webp" width="2191" height="794" loading="lazy"
+             alt="Two line charts of Cohen's kappa on held-out nights against the number of labelled training nights, on a log scale from 1 to about 120, with bands of one standard deviation. On HMC (left) the UBM is above band powers at every size, most clearly at one and two nights. On Sleep-EDF (right) the two start level at about 0.40, the UBM leads at two nights, and band powers are equal or slightly ahead from five nights on; both end at about 0.70.">
+        </a>
+        <figcaption><b>Figure 3.</b> Agreement against the number of scored nights used for training (mean ± SD over folds and draws), for both feature sets with context and HMM smoothing. Left: HMC; right: Sleep-EDF.</figcaption>
+      </figure>
+
+      <h3>On another lab's recordings</h3>
+      <p>
+        Cross-validated within Sleep-EDF, the UBM keeps its lead with a linear read-out (κ&nbsp;0.67 against
+        0.56, better for 95% of participants, Holm p&nbsp;&lt;&nbsp;0.001), so that advantage does not depend on
+        having seen HMC. With context and HMM, band powers are slightly ahead (0.71 against 0.70). But a
+        UBM read-out does not carry over to another recording setup: trained on HMC (four referential
+        channels at 256 Hz) and applied unchanged to Sleep-EDF (two bipolar channels at 100 Hz), the UBM
+        falls to κ&nbsp;0.26 while band powers keep 0.61, and the UBM is better for only 1% of participants. A
+        clinic with a different setup would likely need its own scored nights to retrain.
+      </p>
+
+      <figure class="fig wide">
+        <a href="../assets/img/figures/sleep-external.webp" title="Open full size">
+          <img src="../assets/img/figures/sleep-external.webp" width="2167" height="974" loading="lazy"
+             alt="Left: Cohen's kappa with 95% intervals on Sleep-EDF for four models, each either cross-validated on Sleep-EDF (circles) or trained on HMC only (diamonds). Cross-validated, band powers reach about 0.56 with a linear read-out and 0.71 with context and HMM, and the UBM about 0.67 and 0.70. Trained on HMC, band powers reach about 0.44 and 0.61, and the UBM about 0.23 and 0.26. Right: kappa per night against age, from 25 to 101 years, for both models, generally lower in older participants.">
+        </a>
+        <figcaption><b>Figure 4.</b> Sleep-EDF. Left: models cross-validated within the dataset (circles) or trained on HMC and applied unchanged (diamonds). Right: agreement per night by age. Blue: UBM; orange: band powers.</figcaption>
+      </figure>
+
+      <h3>What a sleep physician would see</h3>
+      <p>
+        With eye and chin channels, the UBM and band-power models estimate total sleep time within 3 minutes
+        of the technician on average (ICC 0.94 and 0.95), although single nights can be off by up to an
+        hour; YASA underestimates it by 33 minutes. The stage probabilities of the models trained here are
+        poorly calibrated (expected calibration error 0.15, against 0.04 for YASA, at similar Brier scores),
+        most likely because class-balanced training pushes them towards the rare stages, so they would need
+        recalibration before being shown to clinicians. N1 is the hardest stage for every model (F1
+        0.34–0.46), and on Sleep-EDF agreement falls with age for both feature sets (Spearman ρ&nbsp;about&nbsp;−0.4).
+        With one EEG electrode flat, κ drops by 0.03 for the UBM and 0.09 for band powers (Holm p&nbsp;=&nbsp;0.008);
+        a noisy electrode gives the UBM no advantage.
+      </p>
+
+      <div class="callout">
+        <p>
+          <strong>In short.</strong> The UBM is a strong off-the-shelf feature extractor: the better choice
+          for a simple linear read-out, and more tolerant of a dead electrode. A conventional band-power
+          pipeline with temporal context matches it, though, and a UBM-based scorer trained on one recording
+          setup failed on another. Neither replaces validation on the target clinic's own recordings.
+        </p>
+      </div>
+
+      <h2>Reproducibility</h2>
+      <ul>
+        <li>A command-line tool, <code>sleep-ubm</code>, downloads the data and model weights and runs each stage from a YAML configuration: features, embeddings, YASA, benchmark, replication, label efficiency, robustness, external validation and the report. Features and embeddings are cached per night, so an interrupted run resumes where it stopped.</li>
+        <li>The full study embeds about 1.6 million 8-second windows: 42 minutes on one GPU, then 42 minutes on 32 CPU cores for the rest of the study. SLURM scripts cover setup, download and the smoke, quick and full runs, with a job array that splits the embedding stage.</li>
+        <li>Unit and end-to-end tests on synthetic recordings run in GitHub Actions on Python 3.12 and 3.13.</li>
+        <li>The results report, its tables and its figures are rebuilt by the code from saved results. The UBM weights (CC BY-NC 4.0) and both datasets are downloaded at run time and not redistributed.</li>
+      </ul>
+
+      <h2>Limitations</h2>
+      <p>
+        The reference is one technician's scoring per night, so differences smaller than the disagreement
+        between human scorers (κ about 0.76; Danker-Hopfe et al., 2009) need care. The UBM is evaluated
+        frozen, and only its base checkpoint; fine-tuning is out of scope. The encoder may have seen HMC
+        recordings, without their labels, during pretraining, which makes Sleep-EDF the cleaner test.
+        Sleep-EDF differs from HMC in montage, sampling rate, decade, population and scoring rules all at
+        once, so a difference between the two cannot be pinned on any one of them. HMC publishes only
+        aggregated demographics, so its results cannot be broken down by age, sex or diagnosis. This is
+        research code, not a medical device.
+      </p>
+
+      <div class="next-nav">
+        <a class="btn btn-ghost btn-sm" href="fmri-connectome-abide.html">← fMRI connectomes</a>
+        <a class="btn btn-primary btn-sm" href="hospital-quality-sql.html">Next: Hospital quality in SQL</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>© <span id="year">2026</span> Tipu Sultan · Saint Louis University</div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="https://github.com/Tipusultan199" rel="noopener">GitHub</a>
+      <a href="https://scholar.google.com/citations?user=QmYyXBIAAAAJ&amp;hl=en" rel="noopener">Scholar</a>
+      <a href="https://www.linkedin.com/in/tipu-sultan-2633a91b4/" rel="noopener">LinkedIn</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

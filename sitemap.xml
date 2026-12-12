@@ -31,6 +31,16 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://tipusultan199.github.io/projects/sleep-staging-ubm.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://tipusultan199.github.io/projects/hospital-quality-sql.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://tipusultan199.github.io/projects/nyc-traffic-crashes.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
